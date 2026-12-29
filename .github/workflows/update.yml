@@ -1,0 +1,25 @@
+name: Update profile
+on:
+  schedule:
+    - cron: "18 2 * * *"
+      timezone: "Europe/Amsterdam"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@main
+      - uses: actions/setup-python@main
+      - run: pip install -r requirements.txt
+      - run: python3 make.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: |
+          git add assets
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update profile"
+          git push
